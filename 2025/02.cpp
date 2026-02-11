@@ -31,9 +31,7 @@ struct Task
 
     bool IsInvalid2(std::string &&s)
     {
-        std::string doubled = s + s;
-        auto pos = doubled.find(s, 1);
-        return pos != doubled.npos && pos < s.size();
+        return (s + s).find(s, 1) < s.size();
     }
 };
 
