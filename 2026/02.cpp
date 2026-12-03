@@ -8,52 +8,34 @@ using namespace std;
 const char *const PUZZLE = "byoobryorrbbvorbrvryvrvyvbbobbbbvborybyryyovborrbbrvvrrrrbboryroooyyrborbybbbrvvyobvybrbrrrorrybrvbrrroobbbobrbyovyvvrvybybbyyrrrbbvybbbrrrvobovbbrbvyryyybyobyrvybbrvbrbbbryorybrobrvboyyyoovbboryvbvrbbvborrboovobrorrrvyoryyvbvrbyyvryrorvbbbrvbrbyoorrvoobvryyvryyyyvooryrbbbbbobbyyvvrrryyobbbbbryyrbybrrrorrobyrvyyyoovybobbbbbroobyoyrrobryboyrbroyyvyyorobbyrrobrrbrrrorvovryvoorvvvyrbbbybbvrvvbbrbyroybyvvrrbbvrvbbvrrvorrryrbbrvboybrybobbyorbvbrbrrbbyorryyyrobobryoyvbboobbvboorvryooybvvobbrrybryyroyrrbryoroybrrybrvooybobbyrrrobrbvroryrroyrooobovrybbrobyrobrroryyrryoybrrryovvryrrbovbbovbbybyrvvorovboroyryvbvvvyobbrbbvyoovbvvvborybrbyyroobyvoovvoyyyvrovrororvovbbyrbybbbbyobborvvbyooryrvbrvroovrrbvvyyvyovryvyvbybvrrrbyrobrvvoboryybrrbrborvvvyyyrorbyrrrobyvbrrbbyroobrybrybyobyovyrobyrrbybrbrbvvbrbrbyrrvrbyvvvvrobbbybyrobryobovryyrybbvoryyrooybrvoyrrvoybybrvbbbrbrbrrrbrrbbrbybbrvvvybyvroyyrryybrrrryorbobbrrrvbrbbbbboyrrvobyyyobvvoovyobrooyrvbyvor";
 
 string pat = "roygbv";
-string patpat = pat + pat;
 
-int Solve(const string &prog)
+int Solve(string p)
 {
-    int res = 0;
     int pos = 0;
-
-    for (int pc = 0; pc < prog.size(); ++pc) {
-        auto i = patpat.find(prog[pc], pos % pat.size() + 1);
-        auto dist = i - pos;
-        res += dist;
-        pos = i % pat.size();
+    for (char ch : p) {
+        do {
+            pos++;
+        } while (pat[pos % 6] != ch);
     }
-    return res;
+    return pos;
 }
 
-int Solve2(const string &prog)
+int Solve2(string p)
 {
-    int res = 0;
     int pos = 0;
-
-    unordered_map<char, int> counts;
-    for (char cmd : prog) {
-        counts[cmd]++;
+    unordered_map<char, int> f;
+    for (char ch : p) {
+        f[ch]++;
     }
-
-    for (int pc = 0; pc < prog.size(); ++pc) {
-        auto cur = pat[pos % pat.size()];
-        for (int j = patpat.find_last_of(cur); j > 0; --j) {
-            char cmd = patpat[j];
-            if (counts[cmd]) {
-                --counts[cmd];
-
-                // one simulated jump + (count - 1) * 6 in the optimal program
-                auto i = patpat.find(cmd, pos % pat.size() + 1);
-                auto dist = i - pos;
-                res += dist + counts[cmd] * pat.size();
-                pos = (i + counts[cmd] * pat.size()) % pat.size();
-                pc += counts[cmd];
-                counts.erase(cmd);
-                break;
-            }
+    for (char ch : "rvbgyo") {
+        if (f[ch] > 0) {
+            do {
+                pos++;
+            } while (pat[pos % 6] != ch);
+            pos += 6 * (f[ch] - 1);
         }
     }
-
-    return res;
+    return pos;
 }
 
 int main()
