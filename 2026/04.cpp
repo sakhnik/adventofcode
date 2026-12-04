@@ -8,11 +8,14 @@ int Eval(const string &b)
 {
     for (int i = 1; i < b.size(); ++i) {
         bool ok = true;
-        for (int j = 0; j < b.size() && ok; ++j) {
-            char ch2 = b[j];
-            for (int k = j + i; k < b.size(); k += i) {
-                char ch1 = b[k];
-                if (ch1 != ch2 && ch1 != '?' && ch2 != '?') {
+        for (int j = 0; j < i && ok; ++j) {
+            char ref = '?';
+            for (int k = j; k < b.size(); k += i) {
+                if (b[k] == '?')
+                    continue;
+                if (ref == '?')
+                    ref = b[k];
+                else if (ref != b[k]) {
                     ok = false;
                     break;
                 }
